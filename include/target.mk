@@ -288,10 +288,17 @@ ifeq ($(DUMP),1)
     CPU_TYPE ?= xscale
   endif
   ifeq ($(ARCH),powerpc)
-    CPU_TYPE ?= 8548
+    CPU_CFLAGS_603e:=-mcpu=603e
+    CPU_CFLAGS_8540:=-mcpu=8540
+    CPU_CFLAGS_8548:=-mcpu=8548
+    CPU_CFLAGS_405:=-mcpu=405
+    CPU_CFLAGS_440:=-mcpu=440
+    CPU_CFLAGS_464fp:=-mcpu=464fp
   endif
   ifeq ($(ARCH),powerpc64)
-    CPU_TYPE ?= e5500
+    CPU_TYPE ?= powerpc64
+    CPU_CFLAGS_e5500:=-mcpu=e5500
+    CPU_CFLAGS_powerpc64:=-mcpu=powerpc64
   endif
   ifeq ($(ARCH),sparc)
     CPU_TYPE = sparc
@@ -351,6 +358,9 @@ ifeq ($(DUMP),1)
     endif
     ifneq ($(CONFIG_PINCTRL),)
       FEATURES += pinctrl
+    endif
+    ifneq ($(CONFIG_PM),)
+      FEATURES += pm
     endif
     ifneq ($(CONFIG_PWM),)
       FEATURES += pwm
