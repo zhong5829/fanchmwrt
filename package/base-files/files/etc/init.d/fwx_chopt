@@ -1,0 +1,15 @@
+#!/bin/sh /etc/rc.common
+# fwx_chopt - 开机注册 2.4G 信道自动优化的 cron 任务
+# 详见 /usr/bin/fwx_channel_opt.sh
+
+START=99
+
+start_service() {
+    CRON=/etc/crontabs/root
+    mkdir -p /etc/crontabs
+    touch "$CRON"
+    grep -q fwx_channel_opt "$CRON" || echo '20 * * * * sh /usr/bin/fwx_channel_opt.sh' >> "$CRON"
+    # GitHub 构建产物可能丢失可执行位, 此处兜底
+    chmod +x /usr/bin/fwx_channel_opt.sh 2>/dev/null
+    /etc/init.d/cron restart
+}
