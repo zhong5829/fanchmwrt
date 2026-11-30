@@ -1,1 +1,1 @@
-﻿2026-11-21 build-7: bind + serving node + ui fixes
+2026-11-30 build-8: enable BBR + SCH_FQ
