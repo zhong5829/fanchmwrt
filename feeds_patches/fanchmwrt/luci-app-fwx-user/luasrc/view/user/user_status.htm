@@ -1,4 +1,4 @@
-﻿<link rel="stylesheet" href="<%=resource%>/css/common.css">
+﻿﻿﻿﻿<link rel="stylesheet" href="<%=resource%>/css/common.css">
 <% local dsp=require "luci.dispatcher" -%>
 
 <script type="text/javascript" src="<%=resource%>/jquery-3.7.1.min.js"></script>
@@ -761,7 +761,7 @@
 					if (parseInt(user_list[i].is_wireless, 10) === 1) {
 						if (user_list[i].serving_node) {
 							var snode = bind_node_label(user_list[i].serving_node).replace(/\s*\([^)]*\)/, '').replace(/\s*本机$/, '');
-							var sband = user_list[i].serving_band === '2g' ? '2.4G' : (user_list[i].serving_band === '5g' ? '5G' : '');
+							var sband = user_list[i].serving_band === '2g' ? '2.4G' : (user_list[i].serving_band === '5g' ? '5G' : (user_list[i].serving_band === 'mesh' ? 'Mesh' : ''));
 							servingText = snode + (sband ? ' · ' + sband : '');
 							if (user_list[i].bind_node) {
 								var bandMismatch = user_list[i].bind_band && user_list[i].bind_band !== 'auto' && user_list[i].serving_band && user_list[i].serving_band !== user_list[i].bind_band;
