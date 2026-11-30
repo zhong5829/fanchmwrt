@@ -236,6 +236,40 @@ function apply_serving_map(list, best)
 	end
 end
 
+-- Mesh 子节点回程标注：子节点设备本身不是任何节点的 WiFi 客户端，fwx 从
+-- 桥接有线口看到它（is_wireless=0），终端列表会误显示“有线”。这里按
+-- 回程拓扑把无线回程的子节点覆写为无线，连接节点指向其回程上级。
+-- 回程关系在 uci 维护：fwx_sync.sync.mesh_backhaul='子节点IP:回程节点IP ...'
+-- 未配置时使用默认三节点拓扑（.3 无线回程经 .2）。
+local MESH_BACKHAUL_DEFAULT = "192.168.110.3:192.168.110.2"
+
+function annotate_mesh_backhaul(list)
+	local fd = io.popen("uci -q get fwx_sync.sync.mesh_backhaul 2>/dev/null")
+	local line
+	if fd then
+		line = fd:read("*l")
+		fd:close()
+	end
+	local spec = (line and line ~= "" and line) or MESH_BACKHAUL_DEFAULT
+	local parent_of = {}
+	for pair in spec:gmatch("%S+") do
+		local sub, parent = pair:match("^([%d%.]+):([%d%.]+)$")
+		if sub and parent then
+			parent_of[sub] = parent
+		end
+	end
+	for _, user in ipairs(list or {}) do
+		local parent = parent_of[user.ip]
+		if parent and sync_to_num(user.is_wireless) == 0 then
+			user.is_wireless = 1
+			user.terminal_type = "无线"
+			user.serving_node = parent
+			user.serving_band = "mesh"
+			user.serving_rssi = 0
+		end
+	end
+end
+
 local AP_BIND_FILE = "/etc/fwx_ap_bind.json"
 
 local function read_json_file(path)
@@ -592,6 +626,7 @@ function get_all_users()
 	pcall(sort_sync_users, merged)
 	pcall(annotate_ap_bindings, merged)
 	pcall(apply_serving_map, merged, serving_map)
+	pcall(annotate_mesh_backhaul, merged)
 
 	local total_num = #merged
 	local total_page = 1
